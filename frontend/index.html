@@ -4,21 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>TrBaseRoute — DEX Aggregator on Base</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --bg: #fafafa;
+      --bg: #f7f7f9;
       --card: #ffffff;
-      --border: #e5e5e5;
+      --border: #e5e7eb;
       --text: #0a0a0a;
-      --text-secondary: #737373;
+      --text-secondary: #6b7280;
       --accent: #0052FF;
-      --accent-light: #eef3ff;
+      --accent-light: #e0ecff;
       --error: #ef4444;
       --error-bg: #fef2f2;
       --error-border: #fecaca;
-      --success: #22c55e;
+      --success: #10b981;
       --warn-bg: #fffbeb;
       --warn-border: #fde68a;
       --warn-text: #92400e;
@@ -33,7 +36,7 @@
       min-height: 100%;
       display: flex;
       flex-direction: column;
-      background: var(--bg);
+      background: radial-gradient(ellipse 140% 60% at 50% 0%, #f7f7f9 0%, #ffffff 70%);
       color: var(--text);
       font-family: var(--font);
       font-size: 14px;
@@ -84,10 +87,10 @@
       font-size: 13px;
       font-weight: 500;
       line-height: 1;
-      transition: border-color 0.15s, background 0.15s;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
     }
 
-    .wallet-btn:hover { border-color: #b0b0b0; }
+    .wallet-btn:hover { border-color: #b0b0b0; transform: scale(1.02); }
 
     .wallet-btn.connected {
       background: var(--accent-light);
@@ -109,6 +112,17 @@
       font-weight: 400;
     }
 
+    .network-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 100px;
+      background: var(--accent-light);
+      color: var(--accent);
+      letter-spacing: 0.01em;
+      flex-shrink: 0;
+    }
+
     /* ── MAIN ── */
     main {
       flex: 1;
@@ -126,6 +140,12 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 22px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+      transition: box-shadow 0.2s ease;
+    }
+
+    .swap-card:hover {
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
     }
 
     /* ── NETWORK WARNING ── */
@@ -154,7 +174,7 @@
       font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
-      transition: background 0.12s, color 0.12s;
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     .switch-net-btn:hover { background: var(--warn-text); color: #fff; }
@@ -165,10 +185,10 @@
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 13px 15px 11px;
-      transition: border-color 0.15s;
+      transition: border-color 0.2s ease;
     }
 
-    .input-group:focus-within { border-color: #b0b8c8; }
+    .input-group:focus-within { border-color: rgba(0, 82, 255, 0.35); }
 
     .input-label {
       font-size: 11px;
@@ -188,13 +208,14 @@
     .amount-input {
       flex: 1;
       min-width: 0;
-      font-size: 26px;
+      font-size: 32px;
       font-weight: 500;
       border: none;
       background: transparent;
       color: var(--text);
       outline: none;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
+      font-feature-settings: 'tnum' 1;
     }
 
     .amount-input::placeholder { color: #c4c4c4; }
@@ -204,23 +225,38 @@
       cursor: default;
     }
 
+    /* ── TOKEN LOGO ── */
+    .token-logo {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .token-logo-md {
+      width: 32px;
+      height: 32px;
+    }
+
+    /* ── TOKEN BUTTON ── */
     .token-btn {
       display: flex;
       align-items: center;
-      gap: 5px;
-      padding: 6px 11px 6px 10px;
+      gap: 8px;
+      padding: 6px 11px 6px 8px;
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       background: var(--card);
       color: var(--text);
       font-size: 14px;
-      font-weight: 600;
+      font-weight: 700;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: border-color 0.12s, background 0.12s;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.2s ease;
     }
 
-    .token-btn:hover { border-color: #b0b0b0; background: var(--bg); }
+    .token-btn:hover { border-color: #d1d5db; background: #f3f4f6; transform: scale(1.02); }
 
     .chevron {
       font-size: 9px;
@@ -261,10 +297,10 @@
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.02em;
-      transition: background 0.12s, color 0.12s;
+      transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
     }
 
-    .max-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .max-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); transform: scale(1.04); }
     .max-btn.hidden { display: none; }
 
     /* ── SWAP DIRECTION ── */
@@ -285,12 +321,21 @@
       border-radius: 9px;
       background: var(--card);
       color: var(--text-secondary);
-      transition: border-color 0.15s, color 0.15s, transform 0.25s;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease, transform 0.2s ease;
     }
 
     .direction-btn:hover {
       border-color: var(--accent);
       color: var(--accent);
+      background: var(--accent-light);
+      transform: scale(1.08);
+    }
+
+    .direction-btn svg {
+      transition: transform 0.25s ease;
+    }
+
+    .direction-btn.arrow-flipped svg {
       transform: rotate(180deg);
     }
 
@@ -310,7 +355,7 @@
       align-items: center;
       justify-content: space-between;
       padding: 10px 14px;
-      transition: background 0.12s;
+      transition: background 0.2s ease;
     }
 
     .quote-row + .quote-row { border-top: 1px solid var(--border); }
@@ -411,11 +456,11 @@
       font-size: 15px;
       font-weight: 600;
       letter-spacing: -0.01em;
-      transition: opacity 0.15s, transform 0.1s;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    .swap-btn:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
-    .swap-btn:active:not(:disabled) { transform: translateY(0); }
+    .swap-btn:hover:not(:disabled) { opacity: 0.92; transform: scale(1.02); }
+    .swap-btn:active:not(:disabled) { transform: scale(0.99); }
     .swap-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* ── FOOTER ── */
@@ -493,7 +538,7 @@
       font-size: 18px;
       color: var(--text-secondary);
       line-height: 1;
-      transition: border-color 0.12s;
+      transition: border-color 0.2s ease;
     }
 
     .modal-close:hover { border-color: var(--text); color: var(--text); }
@@ -508,7 +553,7 @@
       border: 1px solid transparent;
       border-radius: 10px;
       cursor: pointer;
-      transition: background 0.1s, border-color 0.1s;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
 
     .token-item:hover { background: var(--bg); border-color: var(--border); }
@@ -517,6 +562,12 @@
       opacity: 0.35;
       cursor: not-allowed;
       pointer-events: none;
+    }
+
+    .token-item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .token-item-left { display: flex; flex-direction: column; gap: 1px; }
@@ -586,7 +637,7 @@
 
       .swap-card { padding: 16px; border-radius: 14px; }
 
-      .amount-input { font-size: 22px; }
+      .amount-input { font-size: 26px; }
 
       .modal-backdrop { align-items: flex-end; }
 
@@ -634,6 +685,7 @@
         <div class="input-row">
           <input class="amount-input" id="fromInput" type="number" placeholder="0" step="any" min="0" autocomplete="off">
           <button class="token-btn" id="fromTokenBtn">
+            <img class="token-logo" id="fromLogo" src="https://cryptologos.cc/logos/ethereum-eth-logo.svg" alt="ETH">
             <span id="fromSymbol">ETH</span>
             <span class="chevron">&#9660;</span>
           </button>
@@ -663,6 +715,7 @@
         <div class="input-row">
           <input class="amount-input" id="toInput" type="number" placeholder="0" disabled>
           <button class="token-btn" id="toTokenBtn">
+            <img class="token-logo" id="toLogo" src="https://cryptologos.cc/logos/usd-coin-usdc-logo.svg" alt="USDC">
             <span id="toSymbol">USDC</span>
             <span class="chevron">&#9660;</span>
           </button>
@@ -786,6 +839,12 @@
         native:   false,
       },
     ];
+
+    const TOKEN_LOGOS = {
+      ETH:  'https://cryptologos.cc/logos/ethereum-eth-logo.svg',
+      USDC: 'https://cryptologos.cc/logos/usd-coin-usdc-logo.svg',
+      DAI:  'https://cryptologos.cc/logos/multi-collateral-dai-dai-logo.svg',
+    };
 
     const UNI_QUOTER  = '0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a';
     const UNI_ROUTER  = '0x2626664c2603336E57B271c5C0b26F421741e481';
@@ -1251,7 +1310,7 @@
       const ethBal = S.balances['ETH'];
       const balStr = ethBal != null ? fmtBal(ethBal, 18) + ' ETH' : '';
       btn.className = 'wallet-btn connected';
-      btn.innerHTML  = `<span class="wallet-dot"></span>${fmtAddr(S.address)}${balStr ? `<span class="header-balance">${balStr}</span>` : ''}`;
+      btn.innerHTML  = `<span class="wallet-dot"></span>${fmtAddr(S.address)}${balStr ? `<span class="header-balance">${balStr}</span>` : ''}<span class="network-badge">Base</span>`;
     }
 
     function renderNetWarn() {
@@ -1382,13 +1441,17 @@
         const isSame = t.symbol === otherTok.symbol;
         const bal    = S.balances[t.symbol];
         const balStr = bal != null ? fmtBal(bal, t.decimals) : '—';
+        const logo   = TOKEN_LOGOS[t.symbol] || '';
 
         const div = document.createElement('div');
         div.className = 'token-item' + (isSame ? ' same' : '');
         div.innerHTML = `
-          <div class="token-item-left">
-            <span class="token-sym">${t.symbol}</span>
-            <span class="token-name-sm">${t.name}</span>
+          <div class="token-item-info">
+            <img class="token-logo token-logo-md" src="${logo}" alt="${t.symbol}">
+            <div class="token-item-left">
+              <span class="token-sym">${t.symbol}</span>
+              <span class="token-name-sm">${t.name}</span>
+            </div>
           </div>
           <span class="token-item-bal">${balStr}</span>
         `;
@@ -1401,9 +1464,13 @@
       if (S.modal.side === 'from') {
         S.fromToken = token;
         el('fromSymbol').textContent = token.symbol;
+        el('fromLogo').src = TOKEN_LOGOS[token.symbol] || '';
+        el('fromLogo').alt = token.symbol;
       } else {
         S.toToken = token;
         el('toSymbol').textContent = token.symbol;
+        el('toLogo').src = TOKEN_LOGOS[token.symbol] || '';
+        el('toLogo').alt = token.symbol;
       }
       closeModal();
       renderBalances();
@@ -1474,6 +1541,10 @@
         S.toToken   = tmp;
         el('fromSymbol').textContent = S.fromToken.symbol;
         el('toSymbol').textContent   = S.toToken.symbol;
+        el('fromLogo').src = TOKEN_LOGOS[S.fromToken.symbol] || '';
+        el('fromLogo').alt = S.fromToken.symbol;
+        el('toLogo').src = TOKEN_LOGOS[S.toToken.symbol] || '';
+        el('toLogo').alt = S.toToken.symbol;
         el('fromInput').value = '';
         el('toInput').value   = '';
         S.fromAmt = '';
@@ -1482,6 +1553,11 @@
         renderBalances();
         renderQuotes();
         renderSwapBtn();
+      });
+
+      // Direction button arrow flip animation
+      el('directionBtn').addEventListener('click', () => {
+        el('directionBtn').classList.toggle('arrow-flipped');
       });
 
       // Token selectors
