@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrBaseRoute — DEX Aggregator on Base</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fafafa;
+      --card: #ffffff;
+      --border: #e5e5e5;
+      --text: #0a0a0a;
+      --text-secondary: #737373;
+      --accent: #0052FF;
+      --accent-light: #eef3ff;
+      --error: #ef4444;
+      --error-bg: #fef2f2;
+      --error-border: #fecaca;
+      --success: #22c55e;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    html { height: 100%; }
+
+    body {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* ── HEADER ── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      height: 60px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .logo .blue { color: var(--accent); }
+
+    .wallet-btn {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .wallet-btn:hover { border-color: #b0b0b0; }
+
+    .wallet-btn.connected {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .wallet-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+      flex-shrink: 0;
+    }
+
+    .header-balance {
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 400;
+    }
+
+    /* ── MAIN ── */
+    main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    /* ── SWAP CARD ── */
+    .swap-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+
+    /* ── NETWORK WARNING ── */
+    .network-warning {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: var(--warn-text);
+    }
+
+    .network-warning.visible { display: flex; }
+
+    .switch-net-btn {
+      padding: 4px 10px;
+      border: 1px solid var(--warn-text);
+      border-radius: 6px;
+      background: none;
+      color: var(--warn-text);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .switch-net-btn:hover { background: var(--warn-text); color: #fff; }
+
+    /* ── TOKEN INPUT GROUP ── */
+    .input-group {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px 11px;
+      transition: border-color 0.15s;
+    }
+
+    .input-group:focus-within { border-color: #b0b8c8; }
+
+    .input-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    .input-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .amount-input {
+      flex: 1;
+      min-width: 0;
+      font-size: 26px;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+      letter-spacing: -0.02em;
+    }
+
+    .amount-input::placeholder { color: #c4c4c4; }
+
+    .amount-input:disabled {
+      color: var(--text-secondary);
+      cursor: default;
+    }
+
+    .token-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.12s, background 0.12s;
+    }
+
+    .token-btn:hover { border-color: #b0b0b0; background: var(--bg); }
+
+    .chevron {
+      font-size: 9px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .input-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 7px;
+    }
+
+    .input-usd {
+      font-size: 12px;
+      color: var(--text-secondary);
+      min-height: 16px;
+    }
+
+    .balance-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .input-balance {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .max-btn {
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      background: none;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .max-btn:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .max-btn.hidden { display: none; }
+
+    /* ── SWAP DIRECTION ── */
+    .direction-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 8px 0;
+    }
+
+    .direction-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--card);
+      color: var(--text-secondary);
+      transition: border-color 0.15s, color 0.15s, transform 0.25s;
+    }
+
+    .direction-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: rotate(180deg);
+    }
+
+    /* ── QUOTES ── */
+    .quote-block {
+      display: none;
+      margin-top: 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .quote-block.visible { display: block; }
+
+    .quote-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      transition: background 0.12s;
+    }
+
+    .quote-row + .quote-row { border-top: 1px solid var(--border); }
+    .quote-row.best { background: var(--accent-light); }
+
+    .quote-dex {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .quote-row.best .quote-dex { color: var(--accent); }
+
+    .quote-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .quote-amt {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .quote-row.best .quote-amt { color: var(--accent); }
+
+    .quote-amt.hidden { display: none; }
+
+    .best-badge {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: #c7d9ff;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .best-badge.hidden { display: none; }
+
+    .no-route {
+      font-size: 12px;
+      color: #a0a0a0;
+      font-style: italic;
+    }
+
+    .no-route.hidden { display: none; }
+
+    .quote-loading {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 14px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin-top: 14px;
+    }
+
+    .quote-loading.visible { display: flex; }
+
+    /* ── SLIPPAGE ── */
+    .slippage-line {
+      display: none;
+      text-align: center;
+      margin-top: 11px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .slippage-line.visible { display: block; }
+
+    /* ── ERROR ── */
+    .inline-error {
+      display: none;
+      padding: 9px 13px;
+      background: var(--error-bg);
+      border: 1px solid var(--error-border);
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      color: var(--error);
+      margin-top: 12px;
+    }
+
+    .inline-error.visible { display: block; }
+
+    /* ── SWAP BUTTON ── */
+    .swap-btn {
+      width: 100%;
+      margin-top: 15px;
+      padding: 15px;
+      border: none;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+
+    .swap-btn:hover:not(:disabled) { opacity: 0.88; transform: translateY(-1px); }
+    .swap-btn:active:not(:disabled) { transform: translateY(0); }
+    .swap-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* ── FOOTER ── */
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .base-icon {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ── MODAL ── */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.18s;
+    }
+
+    .modal-backdrop.open { opacity: 1; pointer-events: all; }
+
+    .modal {
+      background: var(--card);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 360px;
+      padding: 20px;
+      transform: scale(0.96) translateY(4px);
+      transition: transform 0.18s ease;
+    }
+
+    .modal-backdrop.open .modal { transform: scale(1) translateY(0); }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .modal-close {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: none;
+      font-size: 18px;
+      color: var(--text-secondary);
+      line-height: 1;
+      transition: border-color 0.12s;
+    }
+
+    .modal-close:hover { border-color: var(--text); color: var(--text); }
+
+    .token-list { display: flex; flex-direction: column; gap: 3px; }
+
+    .token-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.1s, border-color 0.1s;
+    }
+
+    .token-item:hover { background: var(--bg); border-color: var(--border); }
+
+    .token-item.same {
+      opacity: 0.35;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .token-item-left { display: flex; flex-direction: column; gap: 1px; }
+    .token-sym { font-size: 14px; font-weight: 600; }
+    .token-name-sm { font-size: 12px; color: var(--text-secondary); }
+    .token-item-bal { font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 17px;
+      max-width: 320px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.09);
+      transform: translateY(8px);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 200;
+      pointer-events: none;
+    }
+
+    .toast.visible { transform: translateY(0); opacity: 1; pointer-events: all; }
+
+    .toast-title {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .toast.success .toast-title { color: var(--success); }
+    .toast.error .toast-title { color: var(--error); }
+    .toast.info .toast-title { color: var(--accent); }
+
+    .toast-body { font-size: 12px; color: var(--text-secondary); }
+
+    .toast-link {
+      color: var(--accent);
+      font-size: 12px;
+      text-decoration: none;
+    }
+
+    .toast-link:hover { text-decoration: underline; }
+
+    /* ── SPINNER ── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid transparent;
+      border-top-color: currentColor;
+      border-radius: 50%;
+      animation: spin 0.55s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* ── MOBILE ── */
+    @media (max-width: 600px) {
+      header { padding: 0 14px; height: 54px; }
+
+      main { align-items: flex-start; padding: 14px 10px 24px; }
+
+      .swap-card { padding: 16px; border-radius: 14px; }
+
+      .amount-input { font-size: 22px; }
+
+      .modal-backdrop { align-items: flex-end; }
+
+      .modal {
+        max-width: 100%;
+        border-radius: 16px 16px 0 0;
+        padding: 18px 16px 32px;
+        transform: translateY(100%);
+      }
+
+      .modal-backdrop.open .modal { transform: translateY(0); }
+
+      .toast {
+        bottom: 0;
+        right: 0;
+        left: 0;
+        max-width: 100%;
+        border-radius: 12px 12px 0 0;
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── HEADER ── -->
+  <header>
+    <span class="logo">Tr<span class="blue">Base</span>Route</span>
+    <button class="wallet-btn" id="walletBtn">Connect Wallet</button>
+  </header>
+
+  <!-- ── MAIN ── -->
+  <main>
+    <div class="swap-card">
+
+      <!-- Network warning -->
+      <div class="network-warning" id="networkWarning">
+        <span>Please switch to Base mainnet</span>
+        <button class="switch-net-btn" id="switchNetBtn">Switch Network</button>
+      </div>
+
+      <!-- From input -->
+      <div class="input-group">
+        <div class="input-label">From</div>
+        <div class="input-row">
+          <input class="amount-input" id="fromInput" type="number" placeholder="0" step="any" min="0" autocomplete="off">
+          <button class="token-btn" id="fromTokenBtn">
+            <span id="fromSymbol">ETH</span>
+            <span class="chevron">&#9660;</span>
+          </button>
+        </div>
+        <div class="input-footer">
+          <span class="input-usd" id="fromUsd"></span>
+          <div class="balance-row">
+            <span class="input-balance" id="fromBalance"></span>
+            <button class="max-btn hidden" id="maxBtn">MAX</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Swap direction -->
+      <div class="direction-wrap">
+        <button class="direction-btn" id="directionBtn" title="Reverse tokens">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M7 16V4m0 0L3 8m4-4 4 4"/>
+            <path d="M17 8v12m0 0 4-4m-4 4-4-4"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- To input -->
+      <div class="input-group">
+        <div class="input-label">To</div>
+        <div class="input-row">
+          <input class="amount-input" id="toInput" type="number" placeholder="0" disabled>
+          <button class="token-btn" id="toTokenBtn">
+            <span id="toSymbol">USDC</span>
+            <span class="chevron">&#9660;</span>
+          </button>
+        </div>
+        <div class="input-footer">
+          <span class="input-usd" id="toUsd"></span>
+          <span class="input-balance" id="toBalance"></span>
+        </div>
+      </div>
+
+      <!-- Quote loading -->
+      <div class="quote-loading" id="quoteLoading">
+        <span class="spinner"></span>
+        <span>Getting best rate...</span>
+      </div>
+
+      <!-- Quote comparison -->
+      <div class="quote-block" id="quoteBlock">
+        <div class="quote-row" id="uniRow">
+          <span class="quote-dex">Uniswap V3</span>
+          <div class="quote-right">
+            <span class="quote-amt" id="uniAmt"></span>
+            <span class="best-badge hidden" id="uniBadge">Best</span>
+            <span class="no-route hidden" id="uniNone">No route</span>
+          </div>
+        </div>
+        <div class="quote-row" id="aeroRow">
+          <span class="quote-dex">Aerodrome</span>
+          <div class="quote-right">
+            <span class="quote-amt" id="aeroAmt"></span>
+            <span class="best-badge hidden" id="aeroBadge">Best</span>
+            <span class="no-route hidden" id="aeroNone">No route</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error message -->
+      <div class="inline-error" id="inlineError"></div>
+
+      <!-- Slippage -->
+      <div class="slippage-line" id="slippageLine">0.5% slippage tolerance</div>
+
+      <!-- Swap button -->
+      <button class="swap-btn" id="swapBtn" disabled>Connect Wallet</button>
+
+    </div>
+  </main>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="base-icon">
+      <svg width="9" height="9" viewBox="0 0 9 9" fill="none">
+        <path d="M4.5 0a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 1.5A3 3 0 1 1 4.5 7.5h-1.2a1.8 1.8 0 0 1 0-3.6h1.2V1.5z" fill="white"/>
+      </svg>
+    </div>
+    Base mainnet
+  </footer>
+
+  <!-- ── TOKEN MODAL ── -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Select Token</span>
+        <button class="modal-close" id="modalClose">&times;</button>
+      </div>
+      <div class="token-list" id="tokenList"></div>
+    </div>
+  </div>
+
+  <!-- ── TOAST ── -->
+  <div class="toast" id="toast">
+    <div class="toast-title" id="toastTitle"></div>
+    <div class="toast-body" id="toastBody"></div>
+  </div>
+
+  <!-- ── ETHERS v6 ── -->
+  <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>
+
+  <script>
+    'use strict';
+
+    // ─── CONSTANTS ───────────────────────────────────────────────────────────────
+
+    const CHAIN_ID     = 8453;
+    const CHAIN_HEX    = '0x2105';
+    const BASESCAN_URL = 'https://basescan.org';
+
+    const BUILDER_CODE = ''; // Will be filled later from Base Build dashboard
+
+    const RPC_URLS = [
+      'https://base.llamarpc.com',
+      'https://base-rpc.publicnode.com',
+      'https://mainnet.base.org',
+    ];
+
+    const WETH = '0x4200000000000000000000000000000000000006';
+
+    const TOKENS = [
+      {
+        symbol:   'ETH',
+        name:     'Ethereum',
+        address:  '0x0000000000000000000000000000000000000000',
+        erc20:    WETH,   // address used for contract interactions
+        decimals: 18,
+        native:   true,
+      },
+      {
+        symbol:   'USDC',
+        name:     'USD Coin',
+        address:  '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+        erc20:    '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+        decimals: 6,
+        native:   false,
+      },
+      {
+        symbol:   'DAI',
+        name:     'Dai Stablecoin',
+        address:  '0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb',
+        erc20:    '0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb',
+        decimals: 18,
+        native:   false,
+      },
+    ];
+
+    const UNI_QUOTER  = '0x3d4e44Eb1374240CE5F1B871ab261CD16335B76a';
+    const UNI_ROUTER  = '0x2626664c2603336E57B271c5C0b26F421741e481';
+    const AERO_ROUTER = '0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43';
+    const AERO_FACTORY= '0x420DD381b31aEf6683db6B902084cB0FFECe40Da';
+
+    // ─── ABIs ────────────────────────────────────────────────────────────────────
+
+    const ERC20_ABI = [
+      'function balanceOf(address owner) view returns (uint256)',
+      'function allowance(address owner, address spender) view returns (uint256)',
+      'function approve(address spender, uint256 amount) returns (bool)',
+    ];
+
+    const UNI_QUOTER_ABI = [
+      'function quoteExactInputSingle((address tokenIn, address tokenOut, uint256 amountIn, uint24 fee, uint160 sqrtPriceLimitX96) params) returns (uint256 amountOut, uint160 sqrtPriceX96After, uint32 initializedTicksCrossed, uint256 gasEstimate)',
+    ];
+
+    const UNI_ROUTER_ABI = [
+      'function exactInputSingle((address tokenIn, address tokenOut, uint24 fee, address recipient, uint256 amountIn, uint256 amountOutMinimum, uint160 sqrtPriceLimitX96) params) payable returns (uint256 amountOut)',
+      'function unwrapWETH9(uint256 amountMinimum, address recipient) payable',
+      'function multicall(bytes[] calldata data) payable returns (bytes[] memory results)',
+    ];
+
+    const AERO_ROUTER_ABI = [
+      'function getAmountsOut(uint256 amountIn, (address from, address to, bool stable, address factory)[] routes) view returns (uint256[] amounts)',
+      'function swapExactTokensForTokens(uint256 amountIn, uint256 amountOutMin, (address from, address to, bool stable, address factory)[] routes, address to, uint256 deadline) returns (uint256[] amounts)',
+      'function swapExactETHForTokens(uint256 amountOutMin, (address from, address to, bool stable, address factory)[] routes, address to, uint256 deadline) payable returns (uint256[] amounts)',
+      'function swapExactTokensForETH(uint256 amountIn, uint256 amountOutMin, (address from, address to, bool stable, address factory)[] routes, address to, uint256 deadline) returns (uint256[] amounts)',
+    ];
+
+    // ─── STATE ───────────────────────────────────────────────────────────────────
+
+    const S = {
+      connected: false,
+      address:   null,
+      signer:    null,
+      chainId:   null,
+      fromToken: TOKENS[0],
+      toToken:   TOKENS[1],
+      fromAmt:   '',
+      balances:  {},               // symbol -> BigInt
+      quotes:    { uni: null, aero: null, loading: false },
+      bestDex:   null,             // 'uni' | 'aero' | null
+      modal:     { open: false, side: null },
+      txPending: false,
+    };
+
+    // ─── RPC / PROVIDER ──────────────────────────────────────────────────────────
+
+    let _rpcProvider = null;
+
+    async function rpc() {
+      if (_rpcProvider) return _rpcProvider;
+      for (const url of RPC_URLS) {
+        try {
+          const p = new ethers.JsonRpcProvider(url);
+          await p.getBlockNumber();
+          _rpcProvider = p;
+          return p;
+        } catch { /* try next */ }
+      }
+      throw new Error('All RPC endpoints unavailable');
+    }
+
+    function resetRpc() { _rpcProvider = null; }
+
+    // ─── HELPERS ─────────────────────────────────────────────────────────────────
+
+    function fmtAddr(a) {
+      return a.slice(0, 6) + '...' + a.slice(-4);
+    }
+
+    function fmtAmt(bn, decimals) {
+      const s = ethers.formatUnits(bn, decimals);
+      const n = parseFloat(s);
+      if (n === 0)         return '0';
+      if (n < 1e-6)        return '< 0.000001';
+      if (n >= 1e6)        return (n / 1e6).toFixed(2) + 'M';
+      if (n >= 1e3)        return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      if (n >= 1)          return n.toFixed(4);
+      return n.toFixed(6);
+    }
+
+    function fmtBal(bn, decimals) {
+      const s = ethers.formatUnits(bn, decimals);
+      const n = parseFloat(s);
+      if (n === 0)   return '0';
+      if (n < 0.001) return '< 0.001';
+      if (n >= 1e3)  return n.toLocaleString('en-US', { maximumFractionDigits: 2 });
+      return n.toFixed(4);
+    }
+
+    function uniFee(a, b) {
+      const stable = new Set(['USDC', 'DAI', 'USDT']);
+      return (stable.has(a.symbol) && stable.has(b.symbol)) ? 100 : 500;
+    }
+
+    function isStable(a, b) {
+      const stable = new Set(['USDC', 'DAI', 'USDT']);
+      return stable.has(a.symbol) && stable.has(b.symbol);
+    }
+
+    function deadline20m() {
+      return BigInt(Math.floor(Date.now() / 1000) + 1200);
+    }
+
+    function slippage(bn) {
+      return (bn * 995n) / 1000n;
+    }
+
+    function parseSwapError(e) {
+      const m = (e?.message || String(e)).toLowerCase();
+      if (m.includes('user rejected') || m.includes('user denied') || m.includes('4001')) return 'Transaction rejected by user';
+      if (m.includes('insufficient funds'))                    return 'Insufficient funds for gas';
+      if (m.includes('insufficient_output') || m.includes('too little received') || m.includes('slippage')) return 'Slippage too high — price moved. Try again.';
+      if (m.includes('expired') || m.includes('deadline'))    return 'Transaction deadline exceeded';
+      if (m.includes('transfer_from_failed'))                  return 'Token transfer failed — check allowance';
+      return 'Transaction failed. Please try again.';
+    }
+
+    // ─── BALANCES ────────────────────────────────────────────────────────────────
+
+    async function fetchBalances() {
+      if (!S.address) return;
+      try {
+        const p = await rpc();
+        const updates = {};
+        updates['ETH'] = await p.getBalance(S.address);
+        for (const t of TOKENS.filter(t => !t.native)) {
+          try {
+            const c = new ethers.Contract(t.address, ERC20_ABI, p);
+            updates[t.symbol] = await c.balanceOf(S.address);
+          } catch { updates[t.symbol] = 0n; }
+        }
+        S.balances = updates;
+        renderBalances();
+        renderHeader();
+      } catch (e) {
+        console.warn('Balance fetch failed:', e);
+      }
+    }
+
+    // ─── QUOTES ──────────────────────────────────────────────────────────────────
+
+    let quoteTimer = null;
+
+    function scheduleQuote() {
+      clearTimeout(quoteTimer);
+      quoteTimer = setTimeout(runQuotes, 500);
+    }
+
+    async function runQuotes() {
+      const raw = S.fromAmt.trim();
+      if (!raw || isNaN(parseFloat(raw)) || parseFloat(raw) <= 0) {
+        S.quotes = { uni: null, aero: null, loading: false };
+        S.bestDex = null;
+        renderQuotes();
+        renderSwapBtn();
+        return;
+      }
+
+      let amountIn;
+      try {
+        amountIn = ethers.parseUnits(truncDec(raw, S.fromToken.decimals), S.fromToken.decimals);
+      } catch { return; }
+
+      if (amountIn === 0n) return;
+
+      S.quotes.loading = true;
+      renderQuotes();
+
+      const p = await rpc().catch(() => null);
+      if (!p) {
+        S.quotes.loading = false;
+        renderQuotes();
+        return;
+      }
+
+      const [uniRes, aeroRes] = await Promise.allSettled([
+        quoteUni(p, amountIn),
+        quoteAero(p, amountIn),
+      ]);
+
+      S.quotes.uni  = uniRes.status  === 'fulfilled' ? uniRes.value  : null;
+      S.quotes.aero = aeroRes.status === 'fulfilled' ? aeroRes.value : null;
+      S.quotes.loading = false;
+
+      if (S.quotes.uni && S.quotes.aero) {
+        S.bestDex = S.quotes.uni >= S.quotes.aero ? 'uni' : 'aero';
+      } else if (S.quotes.uni)  { S.bestDex = 'uni'; }
+      else if (S.quotes.aero)   { S.bestDex = 'aero'; }
+      else                      { S.bestDex = null; }
+
+      const best = S.bestDex ? S.quotes[S.bestDex] : null;
+      document.getElementById('toInput').value = best
+        ? ethers.formatUnits(best, S.toToken.decimals)
+        : '';
+
+      renderQuotes();
+      renderSwapBtn();
+    }
+
+    async function quoteUni(provider, amountIn) {
+      const quoter = new ethers.Contract(UNI_QUOTER, UNI_QUOTER_ABI, provider);
+      const result = await quoter.quoteExactInputSingle.staticCall({
+        tokenIn:            S.fromToken.erc20,
+        tokenOut:           S.toToken.erc20,
+        amountIn,
+        fee:                uniFee(S.fromToken, S.toToken),
+        sqrtPriceLimitX96:  0n,
+      });
+      return result[0];
+    }
+
+    async function quoteAero(provider, amountIn) {
+      const router = new ethers.Contract(AERO_ROUTER, AERO_ROUTER_ABI, provider);
+      const routes = [{
+        from:    S.fromToken.erc20,
+        to:      S.toToken.erc20,
+        stable:  isStable(S.fromToken, S.toToken),
+        factory: AERO_FACTORY,
+      }];
+      const amounts = await router.getAmountsOut(amountIn, routes);
+      return amounts[amounts.length - 1];
+    }
+
+    function truncDec(s, decimals) {
+      const parts = s.split('.');
+      if (parts.length < 2) return s;
+      return parts[0] + '.' + parts[1].slice(0, decimals);
+    }
+
+    // ─── ALLOWANCE / APPROVE ─────────────────────────────────────────────────────
+
+    async function ensureAllowance(tokenAddr, spender, amount) {
+      const browserProvider = new ethers.BrowserProvider(window.ethereum);
+      const sig = await browserProvider.getSigner();
+      const token = new ethers.Contract(tokenAddr, ERC20_ABI, sig);
+
+      const have = await token.allowance(S.address, spender);
+      if (have >= amount) return;
+
+      showToast('info', 'Approval needed', 'Confirm token approval in your wallet...');
+      const tx = await token.approve(spender, ethers.MaxUint256);
+      await tx.wait();
+      showToast('info', 'Approved', 'Token approved. Preparing swap...');
+    }
+
+    // ─── SWAP EXECUTION ──────────────────────────────────────────────────────────
+
+    async function doSwap() {
+      clearError();
+
+      if (!S.connected || !S.address) return connectWallet();
+
+      if (!S.fromAmt || parseFloat(S.fromAmt) <= 0) {
+        showError('Please enter an amount to swap');
+        return;
+      }
+
+      if (!S.bestDex) {
+        showError('No liquidity route found for this pair');
+        return;
+      }
+
+      let amountIn;
+      try {
+        amountIn = ethers.parseUnits(truncDec(S.fromAmt, S.fromToken.decimals), S.fromToken.decimals);
+      } catch {
+        showError('Invalid amount');
+        return;
+      }
+
+      const bal = S.balances[S.fromToken.symbol] ?? 0n;
+      if (amountIn > bal) {
+        showError(`Insufficient ${S.fromToken.symbol} balance`);
+        return;
+      }
+
+      const expectedOut  = S.quotes[S.bestDex];
+      const amountOutMin = slippage(expectedOut);
+      const dl           = deadline20m();
+
+      S.txPending = true;
+      renderSwapBtn();
+
+      try {
+        const browserProvider = new ethers.BrowserProvider(window.ethereum);
+        const sig = await browserProvider.getSigner();
+
+        if (!S.fromToken.native) {
+          const routerAddr = S.bestDex === 'uni' ? UNI_ROUTER : AERO_ROUTER;
+          await ensureAllowance(S.fromToken.address, routerAddr, amountIn);
+        }
+
+        let txHash;
+        if (S.bestDex === 'uni') {
+          txHash = await execUni(sig, amountIn, amountOutMin);
+        } else {
+          txHash = await execAero(sig, amountIn, amountOutMin, dl);
+        }
+
+        showToast('success', 'Swap submitted', `<a class="toast-link" href="${BASESCAN_URL}/tx/${txHash}" target="_blank" rel="noopener">View on Basescan &rarr;</a>`);
+
+        await browserProvider.waitForTransaction(txHash, 1);
+        await fetchBalances();
+        resetForm();
+
+      } catch (e) {
+        console.error('Swap error:', e);
+        showError(parseSwapError(e));
+      }
+
+      S.txPending = false;
+      renderSwapBtn();
+    }
+
+    async function execUni(signer, amountIn, amountOutMin) {
+      const router = new ethers.Contract(UNI_ROUTER, UNI_ROUTER_ABI, signer);
+      const fee    = uniFee(S.fromToken, S.toToken);
+      const iface  = router.interface;
+
+      let txData;
+
+      if (S.toToken.native) {
+        // ETH output: exactInputSingle → router → unwrapWETH9
+        const swapCall = iface.encodeFunctionData('exactInputSingle', [{
+          tokenIn:           S.fromToken.erc20,
+          tokenOut:          WETH,
+          fee,
+          recipient:         UNI_ROUTER,
+          amountIn,
+          amountOutMinimum:  0n,
+          sqrtPriceLimitX96: 0n,
+        }]);
+        const unwrapCall = iface.encodeFunctionData('unwrapWETH9', [amountOutMin, S.address]);
+        txData = await router.multicall.populateTransaction([swapCall, unwrapCall]);
+        if (S.fromToken.native) txData.value = amountIn;
+      } else {
+        txData = await router.exactInputSingle.populateTransaction({
+          tokenIn:           S.fromToken.erc20,
+          tokenOut:          S.toToken.erc20,
+          fee,
+          recipient:         S.address,
+          amountIn,
+          amountOutMinimum:  amountOutMin,
+          sqrtPriceLimitX96: 0n,
+        });
+        if (S.fromToken.native) txData.value = amountIn;
+      }
+
+      if (BUILDER_CODE) {
+        txData.data = txData.data + BUILDER_CODE.replace('0x', '');
+      }
+
+      const tx = await signer.sendTransaction(txData);
+      return tx.hash;
+    }
+
+    async function execAero(signer, amountIn, amountOutMin, dl) {
+      const router = new ethers.Contract(AERO_ROUTER, AERO_ROUTER_ABI, signer);
+      const routes = [{
+        from:    S.fromToken.erc20,
+        to:      S.toToken.erc20,
+        stable:  isStable(S.fromToken, S.toToken),
+        factory: AERO_FACTORY,
+      }];
+
+      let txData;
+
+      if (S.fromToken.native) {
+        txData = await router.swapExactETHForTokens.populateTransaction(amountOutMin, routes, S.address, dl);
+        txData.value = amountIn;
+      } else if (S.toToken.native) {
+        txData = await router.swapExactTokensForETH.populateTransaction(amountIn, amountOutMin, routes, S.address, dl);
+      } else {
+        txData = await router.swapExactTokensForTokens.populateTransaction(amountIn, amountOutMin, routes, S.address, dl);
+      }
+
+      if (BUILDER_CODE) {
+        txData.data = txData.data + BUILDER_CODE.replace('0x', '');
+      }
+
+      const tx = await signer.sendTransaction(txData);
+      return tx.hash;
+    }
+
+    function resetForm() {
+      document.getElementById('fromInput').value = '';
+      document.getElementById('toInput').value   = '';
+      S.fromAmt = '';
+      S.quotes  = { uni: null, aero: null, loading: false };
+      S.bestDex = null;
+      renderQuotes();
+      renderSwapBtn();
+    }
+
+    // ─── WALLET ──────────────────────────────────────────────────────────────────
+
+    async function connectWallet() {
+      if (!window.ethereum) {
+        showToast('error', 'No wallet detected', 'Please install MetaMask or a compatible wallet.');
+        return;
+      }
+      try {
+        const p = new ethers.BrowserProvider(window.ethereum);
+        const accounts = await p.send('eth_requestAccounts', []);
+        if (!accounts.length) return;
+
+        S.address   = accounts[0];
+        S.signer    = await p.getSigner();
+        S.connected = true;
+
+        const net = await p.getNetwork();
+        S.chainId = Number(net.chainId);
+
+        renderHeader();
+        renderNetWarn();
+        renderSwapBtn();
+
+        if (S.chainId === CHAIN_ID) {
+          await fetchBalances();
+        }
+      } catch (e) {
+        if (e.code === 4001 || e?.info?.error?.code === 4001) return;
+        showToast('error', 'Connection failed', e.message || 'Could not connect wallet.');
+      }
+    }
+
+    async function switchNetwork() {
+      if (!window.ethereum) return;
+      try {
+        await window.ethereum.request({
+          method: 'wallet_switchEthereumChain',
+          params: [{ chainId: CHAIN_HEX }],
+        });
+      } catch (e) {
+        if (e.code === 4902) {
+          await window.ethereum.request({
+            method: 'wallet_addEthereumChain',
+            params: [{
+              chainId:         CHAIN_HEX,
+              chainName:       'Base',
+              nativeCurrency:  { name: 'Ethereum', symbol: 'ETH', decimals: 18 },
+              rpcUrls:         ['https://mainnet.base.org'],
+              blockExplorerUrls: ['https://basescan.org'],
+            }],
+          });
+        }
+      }
+    }
+
+    // ─── RENDER ──────────────────────────────────────────────────────────────────
+
+    function renderHeader() {
+      const btn = document.getElementById('walletBtn');
+      if (!S.connected || !S.address) {
+        btn.className   = 'wallet-btn';
+        btn.textContent = 'Connect Wallet';
+        return;
+      }
+      const ethBal = S.balances['ETH'];
+      const balStr = ethBal != null ? fmtBal(ethBal, 18) + ' ETH' : '';
+      btn.className = 'wallet-btn connected';
+      btn.innerHTML  = `<span class="wallet-dot"></span>${fmtAddr(S.address)}${balStr ? `<span class="header-balance">${balStr}</span>` : ''}`;
+    }
+
+    function renderNetWarn() {
+      const el = document.getElementById('networkWarning');
+      const wrongNet = S.connected && S.chainId !== CHAIN_ID;
+      el.classList.toggle('visible', wrongNet);
+    }
+
+    function renderBalances() {
+      const fromBal = S.balances[S.fromToken.symbol];
+      const toBal   = S.balances[S.toToken.symbol];
+      const maxBtn  = document.getElementById('maxBtn');
+
+      if (fromBal != null) {
+        document.getElementById('fromBalance').textContent = `Balance: ${fmtBal(fromBal, S.fromToken.decimals)} ${S.fromToken.symbol}`;
+        maxBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('fromBalance').textContent = '';
+        maxBtn.classList.add('hidden');
+      }
+
+      document.getElementById('toBalance').textContent = toBal != null
+        ? `Balance: ${fmtBal(toBal, S.toToken.decimals)} ${S.toToken.symbol}`
+        : '';
+    }
+
+    function renderQuotes() {
+      const loading = S.quotes.loading;
+      const hasAny  = S.quotes.uni || S.quotes.aero;
+      const hasInput = S.fromAmt && parseFloat(S.fromAmt) > 0;
+
+      el('quoteLoading').classList.toggle('visible', loading && hasInput);
+      el('quoteBlock').classList.toggle('visible', !loading && !!hasAny);
+      el('slippageLine').classList.toggle('visible', !loading && !!hasAny);
+
+      if (!hasAny) return;
+
+      // Uniswap row
+      setQuoteRow('uniRow', 'uniAmt', 'uniBadge', 'uniNone', S.quotes.uni, 'uni');
+      // Aerodrome row
+      setQuoteRow('aeroRow', 'aeroAmt', 'aeroBadge', 'aeroNone', S.quotes.aero, 'aero');
+    }
+
+    function setQuoteRow(rowId, amtId, badgeId, noneId, amount, dex) {
+      const row   = el(rowId);
+      const isBest = S.bestDex === dex;
+
+      row.classList.toggle('best', isBest && !!amount);
+
+      if (amount) {
+        el(amtId).textContent = fmtAmt(amount, S.toToken.decimals) + ' ' + S.toToken.symbol;
+        el(amtId).classList.remove('hidden');
+        el(badgeId).classList.toggle('hidden', !isBest);
+        el(noneId).classList.add('hidden');
+      } else {
+        el(amtId).classList.add('hidden');
+        el(badgeId).classList.add('hidden');
+        el(noneId).classList.remove('hidden');
+      }
+    }
+
+    function renderSwapBtn() {
+      const btn = el('swapBtn');
+      btn.onclick = null;
+
+      if (S.txPending) {
+        btn.innerHTML = '<span class="spinner"></span> Swapping...';
+        btn.disabled  = true;
+        return;
+      }
+
+      if (!S.connected) {
+        btn.textContent = 'Connect Wallet';
+        btn.disabled    = false;
+        btn.onclick     = connectWallet;
+        return;
+      }
+
+      if (S.chainId !== CHAIN_ID) {
+        btn.textContent = 'Wrong Network';
+        btn.disabled    = true;
+        return;
+      }
+
+      if (!S.fromAmt || parseFloat(S.fromAmt) <= 0) {
+        btn.textContent = 'Enter Amount';
+        btn.disabled    = true;
+        return;
+      }
+
+      if (S.quotes.loading) {
+        btn.textContent = 'Getting Quote...';
+        btn.disabled    = true;
+        return;
+      }
+
+      if (!S.bestDex) {
+        btn.textContent = 'No Route Found';
+        btn.disabled    = true;
+        return;
+      }
+
+      try {
+        const amtIn = ethers.parseUnits(truncDec(S.fromAmt, S.fromToken.decimals), S.fromToken.decimals);
+        const bal   = S.balances[S.fromToken.symbol] ?? 0n;
+        if (amtIn > bal) {
+          btn.textContent = `Insufficient ${S.fromToken.symbol}`;
+          btn.disabled    = true;
+          return;
+        }
+      } catch { /* ignore parse errors */ }
+
+      btn.textContent = 'Swap';
+      btn.disabled    = false;
+      btn.onclick     = doSwap;
+    }
+
+    function renderModal() {
+      const backdrop = el('modalBackdrop');
+      backdrop.classList.toggle('open', S.modal.open);
+      if (!S.modal.open) return;
+
+      const otherTok = S.modal.side === 'from' ? S.toToken : S.fromToken;
+      const list     = el('tokenList');
+      list.innerHTML = '';
+
+      for (const t of TOKENS) {
+        const isSame = t.symbol === otherTok.symbol;
+        const bal    = S.balances[t.symbol];
+        const balStr = bal != null ? fmtBal(bal, t.decimals) : '—';
+
+        const div = document.createElement('div');
+        div.className = 'token-item' + (isSame ? ' same' : '');
+        div.innerHTML = `
+          <div class="token-item-left">
+            <span class="token-sym">${t.symbol}</span>
+            <span class="token-name-sm">${t.name}</span>
+          </div>
+          <span class="token-item-bal">${balStr}</span>
+        `;
+        if (!isSame) div.addEventListener('click', () => pickToken(t));
+        list.appendChild(div);
+      }
+    }
+
+    function pickToken(token) {
+      if (S.modal.side === 'from') {
+        S.fromToken = token;
+        el('fromSymbol').textContent = token.symbol;
+      } else {
+        S.toToken = token;
+        el('toSymbol').textContent = token.symbol;
+      }
+      closeModal();
+      renderBalances();
+      if (S.fromAmt) scheduleQuote();
+      renderSwapBtn();
+    }
+
+    function openModal(side) {
+      S.modal = { open: true, side };
+      renderModal();
+    }
+
+    function closeModal() {
+      S.modal = { open: false, side: null };
+      renderModal();
+    }
+
+    // ─── NOTIFICATIONS ───────────────────────────────────────────────────────────
+
+    function showError(msg) {
+      const e = el('inlineError');
+      e.textContent = msg;
+      e.classList.add('visible');
+    }
+
+    function clearError() {
+      el('inlineError').classList.remove('visible');
+    }
+
+    let toastTimer = null;
+
+    function showToast(type, title, body) {
+      const t = el('toast');
+      el('toastTitle').textContent = title;
+      el('toastBody').innerHTML    = body;
+      t.className = `toast ${type}`;
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => t.classList.add('visible'));
+      });
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('visible'), type === 'success' ? 9000 : 5000);
+    }
+
+    // ─── UTILITY ─────────────────────────────────────────────────────────────────
+
+    function el(id) { return document.getElementById(id); }
+
+    // ─── INIT ────────────────────────────────────────────────────────────────────
+
+    function init() {
+      // Header wallet button
+      el('walletBtn').addEventListener('click', connectWallet);
+
+      // From amount
+      el('fromInput').addEventListener('input', e => {
+        S.fromAmt = e.target.value;
+        clearError();
+        scheduleQuote();
+        renderSwapBtn();
+      });
+
+      // Direction button
+      el('directionBtn').addEventListener('click', () => {
+        const tmp  = S.fromToken;
+        S.fromToken = S.toToken;
+        S.toToken   = tmp;
+        el('fromSymbol').textContent = S.fromToken.symbol;
+        el('toSymbol').textContent   = S.toToken.symbol;
+        el('fromInput').value = '';
+        el('toInput').value   = '';
+        S.fromAmt = '';
+        S.quotes  = { uni: null, aero: null, loading: false };
+        S.bestDex = null;
+        renderBalances();
+        renderQuotes();
+        renderSwapBtn();
+      });
+
+      // Token selectors
+      el('fromTokenBtn').addEventListener('click', () => openModal('from'));
+      el('toTokenBtn').addEventListener('click',   () => openModal('to'));
+
+      // Modal close
+      el('modalClose').addEventListener('click', closeModal);
+      el('modalBackdrop').addEventListener('click', e => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+
+      // Max button
+      el('maxBtn').addEventListener('click', () => {
+        const bal = S.balances[S.fromToken.symbol];
+        if (bal == null) return;
+        let max = bal;
+        // Reserve a small buffer for gas if ETH
+        if (S.fromToken.native && bal > ethers.parseEther('0.01')) {
+          max = bal - ethers.parseEther('0.005');
+        }
+        const formatted = ethers.formatUnits(max, S.fromToken.decimals);
+        el('fromInput').value = formatted;
+        S.fromAmt = formatted;
+        clearError();
+        scheduleQuote();
+        renderSwapBtn();
+      });
+
+      // Switch network button
+      el('switchNetBtn').addEventListener('click', switchNetwork);
+
+      // Wallet events
+      if (window.ethereum) {
+        window.ethereum.on('accountsChanged', accounts => {
+          if (!accounts.length) {
+            S.connected = false;
+            S.address   = null;
+            S.signer    = null;
+            S.balances  = {};
+          } else {
+            S.address = accounts[0];
+            resetRpc();
+            fetchBalances();
+          }
+          renderHeader();
+          renderBalances();
+          renderSwapBtn();
+        });
+
+        window.ethereum.on('chainChanged', chainId => {
+          S.chainId = parseInt(chainId, 16);
+          resetRpc();
+          renderNetWarn();
+          renderSwapBtn();
+          if (S.chainId === CHAIN_ID) fetchBalances();
+        });
+      }
+
+      // Initial render
+      renderSwapBtn();
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
