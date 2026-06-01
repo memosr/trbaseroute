@@ -690,9 +690,8 @@
     }
 
     .footer-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1fr 1fr;
-      gap: 32px;
+      display: flex;
+      justify-content: center;
       max-width: 860px;
       margin: 0 auto 28px;
     }
@@ -785,7 +784,7 @@
     }
 
     @media (max-width: 700px) {
-      .footer-grid { grid-template-columns: 1fr; gap: 22px; }
+      .footer-grid { flex-direction: column; align-items: center; }
     }
 
     /* ── MODAL ── */
@@ -1107,59 +1106,7 @@
   <footer>
     <div class="footer-grid">
 
-      <!-- Col 1: Brand -->
-      <div>
-        <div class="footer-col-title">TrBaseRoute</div>
-        <p class="footer-tagline">A DEX aggregator on Base that routes your swaps across Uniswap V3 and Aerodrome to find the best price.</p>
-        <span class="footer-net-badge">
-          <div class="base-icon" aria-hidden="true">
-            <svg width="8" height="8" viewBox="0 0 9 9" fill="none"><path d="M4.5 0a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zm0 1.5A3 3 0 1 1 4.5 7.5h-1.2a1.8 1.8 0 0 1 0-3.6h1.2V1.5z" fill="white"/></svg>
-          </div>
-          Base mainnet
-        </span>
-      </div>
-
-      <!-- Col 2: Contracts -->
-      <div>
-        <div class="footer-col-title">Contracts</div>
-        <div class="footer-links">
-
-          <div class="footer-addr-wrap">
-            <a class="footer-addr" href="https://basescan.org/address/0x2626664c2603336E57B271c5C0b26F421741e481" target="_blank" rel="noopener">
-              <span class="dex-dot uni" style="width:6px;height:6px;" aria-hidden="true"></span>
-              Uniswap V3 · 0x2626...e481
-            </a>
-            <div class="footer-addr-tooltip">0x2626664c2603336E57B271c5C0b26F421741e481</div>
-          </div>
-
-          <div class="footer-addr-wrap">
-            <a class="footer-addr" href="https://basescan.org/address/0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43" target="_blank" rel="noopener">
-              <span class="dex-dot aero" style="width:6px;height:6px;" aria-hidden="true"></span>
-              Aerodrome · 0xcF77...4E43
-            </a>
-            <div class="footer-addr-tooltip">0xcF77a3Ba9A5CA399B7c97c74d54e5b1Beb874E43</div>
-          </div>
-
-          <div class="footer-addr-wrap">
-            <a class="footer-addr" href="https://basescan.org/address/0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913" target="_blank" rel="noopener">
-              <span style="width:6px;height:6px;border-radius:50%;background:#2775ca;flex-shrink:0;" aria-hidden="true"></span>
-              USDC · 0x8335...2913
-            </a>
-            <div class="footer-addr-tooltip">0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913</div>
-          </div>
-
-          <div class="footer-addr-wrap">
-            <a class="footer-addr" href="https://basescan.org/address/0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb" target="_blank" rel="noopener">
-              <span style="width:6px;height:6px;border-radius:50%;background:#f5ac37;flex-shrink:0;" aria-hidden="true"></span>
-              DAI · 0x50c5...D0Cb
-            </a>
-            <div class="footer-addr-tooltip">0x50c5725949A6F0c72E6C4a641F24049A917DB0Cb</div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- Col 3: Links -->
+      <!-- Links -->
       <div>
         <div class="footer-col-title">Links</div>
         <div class="footer-links">
@@ -1171,10 +1118,6 @@
             <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
             X / Twitter
           </a>
-          <span class="footer-link" style="cursor:default">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-            memosr.base.eth
-          </span>
         </div>
       </div>
 
