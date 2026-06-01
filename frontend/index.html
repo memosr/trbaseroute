@@ -1200,8 +1200,8 @@
         S.signer    = await p.getSigner();
         S.connected = true;
 
-        const net = await p.getNetwork();
-        S.chainId = Number(net.chainId);
+        const chainIdHex = await window.ethereum.request({ method: 'eth_chainId' });
+        S.chainId = parseInt(chainIdHex, 16);
 
         renderHeader();
         renderNetWarn();
@@ -1514,6 +1514,13 @@
       // Switch network button
       el('switchNetBtn').addEventListener('click', switchNetwork);
 
+      // Read chain ID immediately so auto-connected wallets don't start with null
+      if (window.ethereum) {
+        window.ethereum.request({ method: 'eth_chainId' })
+          .then(hex => { S.chainId = parseInt(hex, 16); })
+          .catch(() => {});
+      }
+
       // Wallet events
       if (window.ethereum) {
         window.ethereum.on('accountsChanged', accounts => {
@@ -1521,6 +1528,7 @@
             S.connected = false;
             S.address   = null;
             S.signer    = null;
+            S.chainId   = null;
             S.balances  = {};
           } else {
             S.address = accounts[0];
@@ -1529,6 +1537,7 @@
           }
           renderHeader();
           renderBalances();
+          renderNetWarn();
           renderSwapBtn();
         });
 
