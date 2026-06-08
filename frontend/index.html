@@ -6,6 +6,20 @@
   <title>TrBaseRoute — DEX Aggregator on Base</title>
   <meta name="base:app_id" content="6a1dc6c55f4b89e0b4f9035b" />
   <meta name="talentapp:project_verification" content="a95ef3ef2dae0190d32ff0295a8699882d4d29a4fe752272b3e2e95191ca0c4b44d6b2673181a60c7d11f072165e6a2982bfe0bd71fbf61b4d01595b238a90c1">
+
+  <!-- Farcaster Mini App meta tags -->
+  <meta name="fc:miniapp" content='{"version":"1","imageUrl":"https://trbaseroute.vercel.app/hero.png","button":{"title":"Open TrBaseRoute","action":{"type":"launch_miniapp","url":"https://trbaseroute.vercel.app","name":"TrBaseRoute","splashImageUrl":"https://trbaseroute.vercel.app/splash.png","splashBackgroundColor":"#ffffff"}}}' />
+
+  <!-- Legacy fc:frame meta for backward compatibility -->
+  <meta name="fc:frame" content='{"version":"1","imageUrl":"https://trbaseroute.vercel.app/hero.png","button":{"title":"Open TrBaseRoute","action":{"type":"launch_frame","url":"https://trbaseroute.vercel.app","name":"TrBaseRoute","splashImageUrl":"https://trbaseroute.vercel.app/splash.png","splashBackgroundColor":"#ffffff"}}}' />
+
+  <!-- Open Graph tags -->
+  <meta property="og:title" content="TrBaseRoute — DEX Aggregator on Base" />
+  <meta property="og:description" content="Find the best swap rates across Uniswap V3 and Aerodrome on Base." />
+  <meta property="og:image" content="https://trbaseroute.vercel.app/og.png" />
+  <meta property="og:url" content="https://trbaseroute.vercel.app" />
+  <meta property="og:type" content="website" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1146,6 +1160,18 @@
     <div class="toast-title" id="toastTitle"></div>
     <div class="toast-body" id="toastBody"></div>
   </div>
+
+  <!-- Farcaster Mini App SDK — non-blocking; dApp works normally outside Mini App context -->
+  <script type="module">
+    try {
+      const { sdk } = await import('https://esm.sh/@farcaster/miniapp-sdk');
+      await sdk.actions.ready();
+      console.log('Mini App SDK ready');
+    } catch (e) {
+      // Not in Mini App context (regular web), continue normally
+      console.log('Not in Mini App context');
+    }
+  </script>
 
   <!-- ── ETHERS v6 ── -->
   <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.2/dist/ethers.umd.min.js"></script>

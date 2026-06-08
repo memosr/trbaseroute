@@ -1,0 +1,25 @@
+{
+  "accountAssociation": {
+    "header": "TO_FILL_AFTER_SIGNING",
+    "payload": "TO_FILL_AFTER_SIGNING",
+    "signature": "TO_FILL_AFTER_SIGNING"
+  },
+  "frame": {
+    "version": "1",
+    "name": "TrBaseRoute",
+    "iconUrl": "https://trbaseroute.vercel.app/icon.png",
+    "homeUrl": "https://trbaseroute.vercel.app",
+    "imageUrl": "https://trbaseroute.vercel.app/hero.png",
+    "buttonTitle": "Open TrBaseRoute",
+    "splashImageUrl": "https://trbaseroute.vercel.app/splash.png",
+    "splashBackgroundColor": "#ffffff",
+    "subtitle": "Best swap rates on Base",
+    "description": "Compare swap rates across Uniswap V3 and Aerodrome to find the best price for your token swaps on Base mainnet. Built by memosr.",
+    "tagline": "Best price routing",
+    "primaryCategory": "finance",
+    "tags": ["swap", "dex", "base", "uniswap", "aerodrome"],
+    "ogTitle": "TrBaseRoute — DEX Aggregator",
+    "ogDescription": "Find the best swap rates across Uniswap V3 and Aerodrome on Base.",
+    "ogImageUrl": "https://trbaseroute.vercel.app/og.png"
+  }
+}

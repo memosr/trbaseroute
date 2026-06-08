@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- White background -->
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <!-- Subtle dot grid background -->
+  <defs>
+    <pattern id="dots" x="0" y="0" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#e5e7eb"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#dots)"/>
+  <!-- Top blue gradient wash -->
+  <defs>
+    <radialGradient id="topGlow" cx="50%" cy="0%" r="60%" fx="50%" fy="0%">
+      <stop offset="0%" stop-color="#0052FF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0052FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#topGlow)"/>
+
+  <!-- Swap icon (left of center) -->
+  <g transform="translate(240, 280)" stroke="#0052FF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <polyline points="0,0 120,0"/>
+    <polyline points="96,-24 120,0 96,24"/>
+    <polyline points="120,60 0,60"/>
+    <polyline points="24,36 0,60 24,84"/>
+  </g>
+
+  <!-- Main title -->
+  <text x="600" y="248" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="92" font-weight="700" fill="#0052FF" text-anchor="middle" letter-spacing="-3">TrBaseRoute</text>
+
+  <!-- Subtitle -->
+  <text x="600" y="326" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="32" font-weight="400" fill="#6b7280" text-anchor="middle">Best price routing on Base</text>
+
+  <!-- DEX pills -->
+  <rect x="380" y="368" width="160" height="44" rx="22" fill="#fff0f6" stroke="#ff007a" stroke-width="1.5"/>
+  <text x="460" y="396" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="17" font-weight="600" fill="#ff007a" text-anchor="middle">Uniswap V3</text>
+
+  <rect x="560" y="368" width="148" height="44" rx="22" fill="#f0faff" stroke="#00b4d8" stroke-width="1.5"/>
+  <text x="634" y="396" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="17" font-weight="600" fill="#00b4d8" text-anchor="middle">Aerodrome</text>
+
+  <!-- Builder credit -->
+  <text x="600" y="570" font-family="'SF Mono', ui-monospace, 'Courier New', monospace" font-size="18" font-weight="400" fill="#9ca3af" text-anchor="middle">memosr.base.eth</text>
+</svg>

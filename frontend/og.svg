@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <!-- White background -->
+  <rect width="1200" height="630" fill="#ffffff"/>
+  <!-- Subtle dot grid background -->
+  <defs>
+    <pattern id="dots" x="0" y="0" width="30" height="30" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#e5e7eb"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#dots)"/>
+  <!-- Top blue gradient wash -->
+  <defs>
+    <radialGradient id="topGlow" cx="50%" cy="0%" r="60%" fx="50%" fy="0%">
+      <stop offset="0%" stop-color="#0052FF" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0052FF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#topGlow)"/>
+
+  <!-- Base blue accent bar at top -->
+  <rect x="0" y="0" width="1200" height="6" fill="#0052FF"/>
+
+  <!-- Swap icon -->
+  <g transform="translate(240, 280)" stroke="#0052FF" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <polyline points="0,0 120,0"/>
+    <polyline points="96,-24 120,0 96,24"/>
+    <polyline points="120,60 0,60"/>
+    <polyline points="24,36 0,60 24,84"/>
+  </g>
+
+  <!-- Main title -->
+  <text x="600" y="248" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="88" font-weight="700" fill="#0a0a0a" text-anchor="middle" letter-spacing="-3">TrBaseRoute</text>
+
+  <!-- Blue accent under title -->
+  <rect x="380" y="262" width="440" height="5" rx="3" fill="#0052FF" opacity="0.2"/>
+
+  <!-- Subtitle -->
+  <text x="600" y="336" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="30" font-weight="400" fill="#6b7280" text-anchor="middle">Find the best swap rates across Uniswap V3 and Aerodrome on Base.</text>
+
+  <!-- Category badge -->
+  <rect x="516" y="374" width="168" height="38" rx="19" fill="#e0ecff"/>
+  <text x="600" y="399" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="15" font-weight="600" fill="#0052FF" text-anchor="middle" letter-spacing="0.04em">DEX AGGREGATOR</text>
+
+  <!-- Builder credit -->
+  <text x="600" y="570" font-family="'SF Mono', ui-monospace, 'Courier New', monospace" font-size="18" font-weight="400" fill="#9ca3af" text-anchor="middle">memosr.base.eth</text>
+</svg>

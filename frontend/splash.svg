@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- Rounded square background -->
+  <rect width="200" height="200" rx="42" ry="42" fill="#0052FF"/>
+  <!-- Swap arrows (scaled to 200x200) -->
+  <g stroke="#ffffff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <!-- Top path: left to right -->
+    <polyline points="50,74 150,74"/>
+    <polyline points="126,51 150,74 126,97"/>
+    <!-- Bottom path: right to left -->
+    <polyline points="150,126 50,126"/>
+    <polyline points="74,103 50,126 74,149"/>
+  </g>
+</svg>
