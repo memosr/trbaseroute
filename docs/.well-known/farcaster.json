@@ -1,8 +1,8 @@
 {
   "accountAssociation": {
-    "header": "TO_FILL_AFTER_SIGNING",
-    "payload": "TO_FILL_AFTER_SIGNING",
-    "signature": "TO_FILL_AFTER_SIGNING"
+    "header": "eyJmaWQiOjQ1MDE0NSwidHlwZSI6ImN1c3RvZHkiLCJrZXkiOiIweDQ2ODBmMTBDZTMwODQ0MjAyN0MyOENCN0U5RTBCZTNDQzUyOTBBMkIifQ",
+    "payload": "eyJkb21haW4iOiJ0cmJhc2Vyb3V0ZS52ZXJjZWwuYXBwIn0",
+    "signature": "9sFvnMRSGDebC/WLH0KG+U7iXWYW/lPJ3jvFn/jv6ndhU6i3kVoW6EIswnplabPU3M05fP58H+N6mlf50KNFDhw="
   },
   "frame": {
     "version": "1",
